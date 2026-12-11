@@ -1,6 +1,6 @@
 # 🧰 AI Agent Toolkit v2.4
 
-> **Giải pháp "Drop-in"** tích hợp AI Agent cấp doanh nghiệp cho **6 IDE** phổ biến nhất.
+> **Giải pháp "Drop-in"** tích hợp AI Agent cấp doanh nghiệp cho **6 IDE** phổ biến và **Codex** (extension/ứng dụng desktop).
 > Mang đến kiến trúc đa tầng, bộ nhớ đồ thị (Graph Memory), và khả năng tự học (Self-Learning) để biến mọi IDE thành môi trường phát triển siêu việt.
 
 [![Version](https://img.shields.io/badge/version-2.4-blue)]()
@@ -108,11 +108,13 @@ output/
 │   └── rules/                 ← Các rule về Coding Convention
 │
 ├── .agent/                    ← Dành cho Antigravity IDE (Full Sync)
+├── .agents/                   ← Skills dành cho Codex
 ├── .cursor/                   ← Dành cho Cursor IDE
 ├── .github/                   ← Dành cho VS Code / Copilot
 ├── .kiro/                     ← Dành cho Kiro IDE
 ├── .opencode/                 ← Dành cho OpenCode
 ├── .vs/                       ← Dành cho Visual Studio
+├── AGENTS.md                  ← Hướng dẫn dự án cho Codex / Kiro
 │
 ├── scripts/                   
 │   └── sync_all.ps1           ← ⚙️ Sync Engine: Đồng bộ từ shared/ ra 6 thư mục IDE
@@ -137,12 +139,42 @@ Copy thư mục tương ứng với IDE của bạn vào thư mục gốc của 
 | **Kiro IDE** | `.kiro/` & `AGENTS.md` | Tự động load steering files |
 | **OpenCode** | `.opencode/` | Dùng các commands cấu hình sẵn |
 | **Visual Studio** | `.vs/` | Tối ưu chuyên sâu cho C#/.NET |
+| **Codex IDE extension** | `AGENTS.md` & `.agents/skills/` | Chọn skill bằng `$` trong Codex |
+| **Codex app (desktop)** | `AGENTS.md` & `.agents/skills/` | Chọn skill bằng `$` trong Codex |
+
+#### Tích hợp Codex extension và Codex app
+
+Hai phiên bản có thể dùng chung các file trong cùng một dự án; không cần tạo `.codex/config.toml` để dùng `AGENTS.md` và skills.
+
+1. **Cài đặt:** Cài [Codex IDE extension](https://developers.openai.com/codex/ide) cho VS Code, Cursor hoặc Windsurf, hoặc cài [Codex app](https://developers.openai.com/codex/app). Mở Codex và đăng nhập.
+2. **Sao chép:** Copy `AGENTS.md` từ gốc repository này vào gốc dự án. Copy các thư mục skill cần dùng từ `.agents/skills/` vào `<du-an>/.agents/skills/`; giữ nguyên toàn bộ file và tài nguyên bên trong mỗi thư mục skill. Ví dụ tối thiểu:
+
+   ```text
+   <du-an>/
+   ├── AGENTS.md
+   └── .agents/
+       └── skills/
+           └── systematic-debugging/
+               └── SKILL.md
+   ```
+
+   Có thể copy toàn bộ `.agents/skills/`, nhưng thư viện rất lớn: Codex có thể cảnh báo và bỏ bớt skill khỏi danh sách đưa vào context ban đầu. Chỉ chọn các skill cần dùng nếu muốn danh sách gọn hơn.
+3. **Mở dự án:**
+   - Với **extension**, mở thư mục gốc dự án trong IDE rồi mở Codex ở thanh bên và làm việc cục bộ.
+   - Với **app**, thêm/mở thư mục gốc dự án trong Codex app và chọn **Local** khi tạo cuộc trò chuyện.
+4. **Kiểm tra:** Trong cuộc trò chuyện mới, gõ `$` và chọn `systematic-debugging`, rồi yêu cầu: “Tóm tắt bốn giai đoạn debug của skill và vai trò Documentation Writer trong `AGENTS.md`.” Nếu không thấy skill, kiểm tra đường dẫn `SKILL.md` và khởi động lại Codex.
+
+Hãy xem và điều chỉnh `AGENTS.md` cho phù hợp với dự án. Nếu dự án đã có `AGENTS.md` hoặc skill cùng tên, hãy gộp nội dung thay vì ghi đè. Codex ưu tiên `AGENTS.override.md` hơn `AGENTS.md` trong cùng thư mục. Khi dùng WSL, container hoặc máy khác, các file phải nằm trong môi trường và thư mục dự án mà Codex thực sự mở.
+
+`AGENTS.md` là hướng dẫn cho Codex, không tự tạo các agent hay lệnh riêng của IDE khác. Một số skill có thể cần công cụ hoặc dịch vụ bổ sung. MCP/Graph Memory cũng cần [cấu hình riêng cho Codex](https://developers.openai.com/codex/extend/mcp); file `.agents/mcp_config.json` không tự cấu hình MCP cho Codex.
 
 ### Bước 2: Đồng bộ kiến thức (Khi có cập nhật)
-Nếu bạn thay đổi file trong `shared/`, chỉ cần chạy Sync Engine:
+Sau khi thay đổi file trong `shared/`, chạy Sync Engine từ gốc repository để đồng bộ các thư mục được hỗ trợ:
 ```powershell
 ./scripts/sync_all.ps1
 ```
+
+**Riêng Codex:** `sync_all.ps1` hiện không đồng bộ skills vào `.agents/skills/` hoặc `output/.agents/skills/`. Sau khi sửa `shared/skills/<ten-skill>/`, hãy cập nhật thủ công skill tương ứng trong các bản toolkit bạn sử dụng và trong `<du-an>/.agents/skills/<ten-skill>/`. Gộp lại `AGENTS.md` của dự án nếu file hướng dẫn đó thay đổi.
 
 ---
 
